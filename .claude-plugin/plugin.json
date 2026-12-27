@@ -1,0 +1,5 @@
+{
+  "name": "jira-bugfix",
+  "version": "0.1.0",
+  "description": "Fix Jira bugs end to end: read the ticket, refresh project memory, analyze, offer fix options, fix, test, review with fresh eyes, then commit and open a PR. Several tickets at once, one report file per ticket, and nothing touches git without asking."
+}
