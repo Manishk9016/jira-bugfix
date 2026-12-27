@@ -1,22 +1,22 @@
 {
-  "_help": "jira-bugfix की सारी settings यहीं हैं। जो न चाहिए उसे खाली छोड़ दें। Windows के path में / लिखें, जैसे C:/work/bugs। यह file किसी को न भेजें और commit न करें: इसमें tokens हैं।",
+  "_help": "All jira-bugfix settings are here. Leave empty what you do not need. In Windows paths write /, for example C:/work/bugs. Never send this file to anyone or commit it: it holds your tokens.",
 
   "jira": {
-    "_help": "token यहाँ बनाएँ: https://id.atlassian.com/manage-profile/security/api-tokens। अपनी company के server वाले Jira में email खाली छोड़ें।",
+    "_help": "Create the token here: https://id.atlassian.com/manage-profile/security/api-tokens. For a Jira on your company's own server, leave email empty.",
     "url": "",
     "email": "",
     "token": ""
   },
 
   "git": {
-    "_help": "GitHub का fine-grained token, जिसमें Contents और Pull requests पर Read and write हो। user और github_api आम तौर पर खाली रहते हैं।",
+    "_help": "A GitHub fine-grained token with Contents and Pull requests set to Read and write. user and github_api usually stay empty.",
     "token": "",
     "user": "",
     "github_api": ""
   },
 
   "paths": {
-    "_help": "work: हर ticket का folder यहाँ बनेगा। memory: project की समझ और graph। pr_template: PR का format (.md file)। python: project का virtual environment, जैसे ~/envs/shop",
+    "_help": "work: each ticket gets its folder here. memory: the project's mental model and graph. pr_template: your PR format (.md file). python: the project's virtual environment, for example ~/envs/shop",
     "work": "",
     "memory": "",
     "pr_template": "",
@@ -25,7 +25,7 @@
 
   "projects": [
     {
-      "_help": "repo: git का https address। या folder: जहाँ code पहले से है। एक से ज़्यादा projects हों तो ऐसे ही और blocks जोड़ें। यहाँ work, memory, pr_template या python लिखें तो वह सिर्फ़ इसी project के लिए होगा।",
+      "_help": "repo: the https address in git. Or folder: where the code already is. For more projects, add more blocks like this one. work, memory, pr_template or python written here count for this project only.",
       "repo": "",
       "folder": "",
       "base_branch": "main",
@@ -35,7 +35,7 @@
   ],
 
   "options": {
-    "_help": "report_language: जैसे Hindi। triage_*: अपने-आप बनने वाली रिपोर्ट के लिए; limit = एक बार में कितने tickets, fetch = क्या वह खुद git fetch करे, max_usd = हर बार का ज़्यादा से ज़्यादा खर्च।",
+    "_help": "report_language: for example English. triage_*: for the automatic report; limit = how many tickets per run, fetch = whether it may run git fetch by itself, max_usd = the most one run may cost.",
     "report_language": "",
     "branch_prefix": "fix/",
     "max_fix_attempts": 3,

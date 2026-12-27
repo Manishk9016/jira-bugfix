@@ -1,106 +1,112 @@
 # jira-bugfix
 
-Jira ticket से PR तक का पूरा रास्ता, Claude Code के लिए: ticket पढ़ना, project की memory ताज़ा करना, bug समझाना, 2-3 fix में से आपसे चुनवाना, fix, test, नई नज़र से review, और आपकी हाँ के बाद commit और PR.
+A Claude Code plugin that takes a Jira ticket all the way to a pull request: it reads the ticket, refreshes its memory of the project, explains the bug, lets you choose between 2-3 fixes, fixes it, tests it, and has it reviewed with fresh eyes. It commits and opens the PR only after you say yes.
 
-## Setup, एक-एक कदम
+## Setup, step by step
 
-### कदम 1: कहाँ लगाना है
+### Step 1: Where to install it
 
-जहाँ आपका code है, plugin भी **उसी computer** पर लगेगा।
+Install the plugin on **the same computer** as your code.
 
-| आप कैसे काम करते हैं | plugin कहाँ रखें |
+| How you work | Where the plugin goes |
 |---|---|
-| Windows के VS Code से SSH होकर Linux पर | **Linux** पर: `~/.claude/skills/jira-bugfix` |
-| Windows के VS Code से WSL में | **WSL** के अंदर: `~/.claude/skills/jira-bugfix` |
-| सब कुछ Windows पर | `%USERPROFILE%\.claude\skills\jira-bugfix` |
-| Mac या Linux | `~/.claude/skills/jira-bugfix` |
+| VS Code on Windows, connected to Linux over SSH | On **Linux**: `~/.claude/skills/jira-bugfix` |
+| VS Code on Windows, using WSL | Inside **WSL**: `~/.claude/skills/jira-bugfix` |
+| Everything on Windows | `%USERPROFILE%\.claude\skills\jira-bugfix` |
+| Mac or Linux | `~/.claude/skills/jira-bugfix` |
 
-SSH में VS Code का Claude Code extension भी Linux वाली तरफ़ install होना चाहिए: Extensions में Claude Code पर **Install in SSH** दबाएँ।
+With SSH, the Claude Code extension for VS Code must also be installed on the Linux side: in Extensions, click **Install in SSH** on Claude Code.
 
-### कदम 2: ज़रूरी चीज़ें जाँचें
+### Step 2: Check what you need
 
-VS Code का Terminal खोलें (SSH में यह Linux का ही terminal होता है):
+Open the Terminal in VS Code (over SSH, this is the Linux terminal):
 
 ```bash
 git --version && python3 --version
 ```
 
-Python 3.8 या नया चाहिए। Windows पर `python3` न मिले तो Microsoft Store से Python लगाएँ।
+You need Python 3.8 or newer. If `python3` is not found on Windows, install Python from the Microsoft Store.
 
-### कदम 3: Plugin रखें
+### Step 3: Install the plugin
 
-`jira-bugfix.zip` को VS Code के Explorer में खींचकर छोड़ें (SSH में वह Linux पर पहुँच जाएगी)। फिर उसी folder के terminal में:
+**From GitHub:**
+
+```bash
+git clone https://github.com/Manishk9016/jira-bugfix.git ~/.claude/skills/jira-bugfix
+```
+
+**Or from the zip:** drag `jira-bugfix.zip` into the VS Code Explorer (over SSH, this copies it to Linux). Then, in a terminal in that folder:
 
 ```bash
 mkdir -p ~/.claude/skills && python3 -m zipfile -e jira-bugfix.zip ~/.claude/skills/
 ```
 
-अब Claude Code का **नया session** खोलें और `/` दबाएँ। सूची में `jira-bugfix:bug-orchestrator` दिखना चाहिए।
+Now open a **new session** in Claude Code and type `/`. You should see `jira-bugfix:bug-orchestrator` in the list.
 
-### पुराना `fix-jira-ticket` skill हटाएँ
+### Remove the old `fix-jira-ticket` skill
 
-दोनों skills ticket number देखकर चलते हैं, इसलिए पुराना लगा रहा तो नए की जगह वह चल सकता है। पहले देखें कि वह किस रूप में लगा है:
+Skip this if you never had it. Both skills react to a ticket number, so if the old one stays, it may run instead of the new one. First check how it is installed:
 
 ```bash
 claude plugin list
 ```
 
-**अगर सूची में `fix-jira-ticket@synced` दिखे** (यानी वह आपके claude.ai account से आ रहा है):
+**If the list shows `fix-jira-ticket@synced`** (it comes from your claude.ai account):
 
-1. इस computer पर बंद करें:
+1. Turn it off on this computer:
 
    ```bash
    claude plugin disable fix-jira-ticket@synced
    ```
 
-   `claude` command न हो तो Claude Code में `/plugin` लिखें, **Installed** में `fix-jira-ticket` चुनें और उसे disable करें।
-2. Claude Code का नया session खोलें। `/` दबाने पर `fix-jira-ticket` अब नहीं दिखना चाहिए।
-3. हर जगह से हमेशा के लिए हटाना हो तो <https://claude.ai/customize> पर अपने skills या plugins में `fix-jira-ticket` खोलें, उसे बंद करें, फिर `...` से **Delete** चुनें। Page पर नाम थोड़े अलग हो सकते हैं।
+   If you don't have the `claude` command, type `/plugin` in Claude Code, choose `fix-jira-ticket` under **Installed**, and disable it.
+2. Open a new Claude Code session. `fix-jira-ticket` should no longer appear when you type `/`.
+3. To remove it everywhere for good, open `fix-jira-ticket` among your skills or plugins at <https://claude.ai/customize>, turn it off, then choose **Delete** from the `...` menu. The names on the page may differ slightly.
 
-**अगर सूची में न हो, पर `/` में दिखे** (यानी folder हाथ से रखा गया था), तो देखें कि वह कहाँ है:
+**If it is not in that list but does appear under `/`** (the folder was copied in by hand), find where it is:
 
 ```bash
 ls -d ~/.claude/skills/fix-jira-ticket .claude/skills/fix-jira-ticket
 ```
 
-जो path मिले, सिर्फ़ उसी folder को VS Code के Explorer या file manager से delete करें।
+Delete only the folder it finds, using the VS Code Explorer or your file manager.
 
-वापस चालू करना हो (जब तक account से delete न किया हो):
+To turn it back on (unless you deleted it from your account):
 
 ```bash
 claude plugin enable fix-jira-ticket@synced
 ```
 
-`analyze-issue` को हटाना ज़रूरी नहीं है: वह बिना Jira ticket वाले errors के लिए है।
+You don't need to remove `analyze-issue`: it is for errors that have no Jira ticket.
 
-### कदम 4: Tokens बनाएँ
+### Step 4: Create the tokens
 
-- **Jira:** <https://id.atlassian.com/manage-profile/security/api-tokens> पर **Create API token**।
-- **GitHub:** Settings → Developer settings → Fine-grained tokens। सिर्फ़ अपना project चुनें, और **Contents** व **Pull requests** को **Read and write** दें।
+- **Jira:** click **Create API token** at <https://id.atlassian.com/manage-profile/security/api-tokens>.
+- **GitHub:** Settings → Developer settings → Fine-grained tokens. Select only your project, and set **Contents** and **Pull requests** to **Read and write**.
 
-### कदम 5: एक JSON file में सारी settings भरें
+### Step 5: Put all your settings in one JSON file
 
 ```bash
 python3 ~/.claude/skills/jira-bugfix/scripts/bugfix.py config
 ```
 
-यह `~/.jira-bugfix/config.json` बनाता है (Windows: `%USERPROFILE%\.jira-bugfix\config.json`)। उसे VS Code में खोलकर भरें:
+This creates `~/.jira-bugfix/config.json` (on Windows: `%USERPROFILE%\.jira-bugfix\config.json`). Open it in VS Code and fill it in:
 
 ```bash
 code ~/.jira-bugfix/config.json
 ```
 
-भरने के बाद वह कुछ ऐसी दिखेगी:
+When filled in, it looks something like this:
 
 ```json
 {
   "jira": {
     "url": "https://yourcompany.atlassian.net",
     "email": "you@company.com",
-    "token": "आपका Jira token"
+    "token": "your Jira token"
   },
   "git": {
-    "token": "आपका GitHub token"
+    "token": "your GitHub token"
   },
   "paths": {
     "work": "~/my-bugs",
@@ -117,7 +123,7 @@ code ~/.jira-bugfix/config.json
     }
   ],
   "options": {
-    "report_language": "Hindi",
+    "report_language": "English",
     "max_fix_attempts": 3,
     "triage_limit": 5,
     "triage_fetch": false
@@ -125,138 +131,150 @@ code ~/.jira-bugfix/config.json
 }
 ```
 
-| Setting | क्या भरें |
+| Setting | What to enter |
 |---|---|
-| `jira` | Jira का address, आपका email और token |
-| `git.token` | GitHub का token |
-| `paths.work` | हर ticket का अलग folder यहाँ बनेगा |
-| `paths.memory` | project की समझ (mental model) और graph यहाँ रहेंगे; project के बाहर रखें |
-| `paths.pr_template` | आपके PR format की `.md` file; हर PR में ताज़ा पढ़ी जाती है |
-| `paths.python` | project के virtual environment का folder। Tests इसी Python से चलेंगे। Python project न हो तो खाली छोड़ें |
-| `projects` | `repo` में git का `https://` address। Code पहले से computer पर है तो उसकी जगह `folder` में path |
-| `options` | रिपोर्ट की भाषा, कितनी बार fix की कोशिश हो, और अपने-आप वाली रिपोर्ट की सीमाएँ |
+| `jira` | Your Jira address, email and token |
+| `git.token` | Your GitHub token |
+| `paths.work` | Each ticket gets its own folder here |
+| `paths.memory` | Where the project's mental model and graph are kept; choose a folder outside the project |
+| `paths.pr_template` | The `.md` file with your PR format; it is read again for every PR |
+| `paths.python` | The folder of the project's virtual environment. Tests run with this Python. Leave it empty if it is not a Python project |
+| `projects` | `repo` is the `https://` git address. If the code is already on this computer, put its path in `folder` instead |
+| `options` | The language of the reports, how many times to try a fix, and the limits for the automatic report |
 
-**एक से ज़्यादा projects** हों तो `projects` में एक और `{ ... }` block जोड़ें। किसी project का Python या folder अलग हो तो उसी के block में `"python"`, `"work"`, `"memory"` या `"pr_template"` लिख दें।
+**For more than one project**, add another `{ ... }` block to `projects`. If a project needs its own Python or folders, put `"python"`, `"work"`, `"memory"` or `"pr_template"` in its block.
 
-Save करके वही `config` command दोबारा चलाएँ। वह बताएगी कि क्या भरा है और कहाँ गलती है; tokens नहीं दिखाती।
+Save the file and run the same `config` command again. It shows what is filled in and points out mistakes, without showing the tokens.
 
-**Tokens कभी chat में न लिखें।** Claude को यह file खोलने से रोका गया है; सिर्फ़ script इसे पढ़ती है। Tokens के अलावा बाकी settings आप Claude से भी बदलवा सकते हैं, जैसे "memory का folder ~/new-place कर दो"।
+**Never type tokens in the chat.** Claude is blocked from opening this file; only the script reads it. You can ask Claude to change any setting except the tokens, for example "change the memory folder to ~/new-place".
 
-### कदम 6: पहला ticket दें
+### Step 6: Give it your first ticket
 
-Claude Code में लिखें:
+In Claude Code, type:
 
 ```text
-PROJ-123 fix करो
+fix PROJ-123
 ```
 
-पहली बार वह project clone करने की इजाज़त माँगेगा, बाकी सब JSON से लेगा।
+The first time, it asks for permission to clone the project. It takes everything else from the JSON file.
 
-### कदम 7: आगे से काम का folder खोलें
+### Step 7: From now on, open the work folder
 
-VS Code में `my-bugs` folder खोलें। वह ऐसा दिखेगा:
+Open the `my-bugs` folder in VS Code. It looks like this:
 
 ```text
 my-bugs/
-  TODAY.md             आपके सब tickets की एक page वाली रिपोर्ट
-  _main/shop/          project की मुख्य copy
+  TODAY.md             one-page report on all your tickets
+  _main/shop/          the main copy of the project
   PROJ-123/
-    PROJ-123.md        इस bug की पूरी रिपोर्ट
-    shop/              main से ताज़ा checkout, इसी bug की branch पर
+    PROJ-123.md        the full report for this bug
+    shop/              a fresh checkout from main, on this bug's own branch
   PROJ-124/
     ...
 ```
 
-रिपोर्ट को चित्रों के साथ देखने के लिए file खोलकर `Ctrl+Shift+V` दबाएँ। चित्र की जगह code दिखे तो **Markdown Preview Mermaid Support** extension लगाएँ।
+To see a report with its diagrams, open the file and press `Ctrl+Shift+V`. If you see code instead of a diagram, install the **Markdown Preview Mermaid Support** extension.
 
-Project की समझ (mental model) और graph आपके दिए memory folder में रहते हैं। हर Jira ticket इसी **एक** जगह से पढ़ता है और नया ticket शुरू होने पर इसी को main से update करता है:
+The project's mental model and graph are kept in the memory folder you chose. Every Jira ticket reads from this **one** place, and it is updated from main when a new ticket starts:
 
 ```text
 project-memory/
   shop/
-    INDEX.md           यहाँ से शुरू करें: project क्या है, कैसे जुड़ा है, क्या मौजूद नहीं है
-    graph.md           modules का चित्र: कौन किसे इस्तेमाल करता है
-    graph.json         वही graph, हर file और function के लिए (Claude के लिए)
-    modules/           हर folder की files का काम
-    lessons.md         पुराने bugs से मिली सीख
+    INDEX.md           start here: what the project is, how it fits together, what does not exist
+    graph.md           diagram of the modules: what uses what
+    graph.json         the same graph for every file and function (for Claude)
+    modules/           what the files in each folder do
+    lessons.md         lessons from earlier bugs
 ```
 
-जगह बदलनी हो तो JSON में `paths.memory` बदल दें; पुरानी memory साथ चली जाएगी।
+To move it, change `paths.memory` in the JSON file; the existing memory moves along.
 
-**कई tickets साथ चलें तो** टकराव नहीं होता: tickets इस folder को सिर्फ़ पढ़ते हैं, और एक वक्त पर एक ही session इसमें लिख सकता है। हर ticket के अपने notes अलग रहते हैं।
+**Several tickets at once** do not conflict: tickets only read this folder, and only one session at a time can write to it. Each ticket keeps its own separate notes.
 
-**PR merge होने पर** वह fix और उसकी सीख memory और graph में जुड़ते हैं। Claude इसे अगला ticket शुरू करते समय खुद पहचानता है, या आप लिखें `PROJ-123 merge हो गया`। Main से नया code लाने से पहले वह आपसे पूछेगा।
+**When a PR is merged**, the fix and its lesson are added to the memory and graph. Claude notices the merge when you start your next ticket, or you can type `PROJ-123 is merged`. It asks you before fetching new code from main.
 
-### कदम 8 (चाहें तो): रिपोर्ट अपने-आप बने
+### Step 8 (optional): Get the report automatically
 
-इसके लिए `claude` command terminal में चलनी चाहिए और उसमें एक बार sign in किया होना चाहिए।
+For this, the `claude` command must work in your terminal, and you must have signed in with it once.
 
-- **अपने computer पर:** Claude से कहें "computer चालू होते ही मेरे tickets की रिपोर्ट बनाओ"। वह पूछकर login पर चलने वाली entry लगा देगा।
-- **SSH वाले Linux पर:** वहाँ login screen नहीं होती, इसलिए समय तय करना बेहतर है। `crontab -e` खोलकर यह line जोड़ें (सोमवार से शुक्रवार, सुबह 8:40):
+- **On your own computer:** tell Claude "make a report of my tickets whenever the computer starts". After asking you, it adds an entry that runs when you log in.
+- **On Linux over SSH:** there is no login screen, so a fixed time works better. Run `crontab -e` and add this line (Monday to Friday, 8:40 am):
 
 ```text
 40 8 * * 1-5 bash -lc 'cd ~/my-bugs && python3 ~/.claude/skills/jira-bugfix/scripts/startup.py run'
 ```
 
-हर बार नए या बदले हुए tickets पर ही tokens लगते हैं, एक बार में ज़्यादा से ज़्यादा 5।
+Tokens are used only for new or changed tickets, at most 5 per run.
 
-### कुछ न चले तो
+### If something does not work
 
-| दिक्कत | क्या करें |
+| Problem | What to do |
 |---|---|
-| Skill सूची में नहीं दिखता | SSH में देखें कि folder Linux पर रखा है; नया session खोलें |
-| "not valid JSON" | बताई गई line और उससे ऊपर वाली देखें: अक्सर comma छूटा या ज़्यादा होता है। Windows के path में `/` लिखें |
-| Jira `401` | JSON में Jira का email या token गलत है, या token की तारीख निकल गई |
-| Git clone या push रुकता है | Address `https://` वाला है? Token में **Contents: write** है? |
-| PR नहीं बना | Token में **Pull requests: write** दें। GitLab और Bitbucket पर branch push होगी, PR खुद खोलना होगा |
-| अपने-आप वाली रिपोर्ट नहीं बनी | `_main/<project>/.bugfix/triage.log` देखें |
+| The skill is not in the list | Over SSH, check that the folder is on Linux; open a new session |
+| "not valid JSON" | Look at the line it names and the one above: usually a comma is missing or there is one too many. Use `/` in Windows paths |
+| Jira `401` | The Jira email or token in the JSON file is wrong, or the token has expired |
+| Git clone or push fails | Does the address start with `https://`? Does the token have **Contents: write**? |
+| The PR was not created | Give the token **Pull requests: write**. On GitLab and Bitbucket the branch is pushed, but you open the PR yourself |
+| The automatic report was not made | Look in `_main/<project>/.bugfix/triage.log` |
 
-## चलाना
+## Using it
 
-| आप लिखें | क्या होगा |
+| You type | What happens |
 |---|---|
-| `PROJ-123 fix करो` | एक ticket, शुरू से अंत तक |
-| `PROJ-123 PROJ-124 PROJ-130 fix करो` | तीनों साथ, हर एक अपनी branch और project की अलग copy में |
-| `मुझे कौन से tickets assigned हैं?` | सब tickets की आसान रिपोर्ट, चित्र के साथ; code नहीं बदलता |
-| `यह रिपोर्ट computer चालू होते ही अपने-आप बने` | login पर चलने वाली setup, आपसे पूछकर |
-| `cart_total बदलूँ तो किस पर असर पड़ेगा?` | dependency graph से जवाब |
-| `PROJ-123 में कितने tokens लगे?` | रिपोर्ट से जवाब |
-| `PROJ-123 merge हो गया` | memory और graph main से update |
+| `fix PROJ-123` | One ticket, from start to finish |
+| `fix PROJ-123 PROJ-124 PROJ-130` | All three at once, each on its own branch in its own copy of the project |
+| `which tickets are assigned to me?` | A simple report on all your tickets, with a diagram; no code is changed |
+| `make this report whenever the computer starts` | Sets it up to run at login, after asking you |
+| `what is affected if I change cart_total?` | An answer from the dependency graph |
+| `how many tokens did PROJ-123 use?` | An answer from the report |
+| `PROJ-123 is merged` | Updates the memory and graph from main |
 
-## रास्ता, और आप कहाँ हाँ कहते हैं
+## The steps, and where you say yes
 
 ```mermaid
 graph TD
-  A["1. Jira ticket पढ़ना"] --> Q1{"आपकी हाँ: main से sync और branch"}
-  Q1 --> B["2. Memory और graph ताज़ा करना"]
-  B --> C["3. Bug का analysis"]
-  C -->|"ticket साफ़ नहीं"| Q0{"संभावित bugs की सूची: आप बताएँ कौन सा"}
+  A["1. Read the Jira ticket"] --> Q1{"Your yes: sync with main and create a branch"}
+  Q1 --> B["2. Refresh the memory and graph"]
+  B --> C["3. Analyze the bug"]
+  C -->|"ticket is unclear"| Q0{"List of possible bugs: you say which one"}
   Q0 --> C
-  C --> Q2{"आप चुनें: कौन सा fix"}
-  Q2 --> T["4. Test जो bug को पकड़े (अभी fail)"]
+  C --> Q2{"You choose the fix"}
+  Q2 --> T["4. A test that catches the bug (fails for now)"]
   T --> D["5. Fix"]
-  D --> E["6. अलग tester"]
-  E -->|"fail, 3 बार तक"| D
-  E -->|"pass"| F["7. बिल्कुल नया reviewer"]
-  F -->|"कुछ छूटा"| D
-  F --> Q3{"आपकी हाँ: commit, push, PR"}
-  Q3 --> G["8. PR और रिपोर्ट"]
+  D --> E["6. Separate tester"]
+  E -->|"fails, up to 3 times"| D
+  E -->|"passes"| F["7. Reviewer with a completely fresh start"]
+  F -->|"something is missing"| D
+  F --> Q3{"Your yes: commit, push, PR"}
+  Q3 --> G["8. PR and report"]
 ```
 
-Git का कोई command सीधे चलाने की कोशिश हो, तो एक hook बीच में आकर permission माँगता है। यह सिर्फ़ उन projects में चलता है जहाँ `.bugfix` folder है।
+If a git command that changes something is run directly, a hook steps in and asks for your permission. It does this only in projects that have a `.bugfix` folder.
 
-## Files (`_main/<project>/.bugfix/` में, git से छिपी हुई)
+## Files (in `_main/<project>/.bugfix/`, hidden from git)
 
-| File | क्या है |
+| File | What it is |
 |---|---|
-| `reports/PROJ-123.md` | पूरी कहानी: issue, सारे विकल्प और कारण, बदली हुई lines, tests, review, tokens, बातचीत |
-| `reports/TODAY.md` | assigned tickets की एक page वाली रिपोर्ट (काम के folder में भी, सबसे ऊपर) |
-| memory folder | project की समझ: हर file का काम, graph, क्या मौजूद नहीं है, पुराने bugs की सीख। जगह JSON के `paths.memory` से; खाली हो तो `.bugfix/memory/` |
+| `reports/PROJ-123.md` | The whole story: the issue, all options and reasons, changed lines, tests, review, tokens and conversation |
+| `reports/TODAY.md` | One-page report on your assigned tickets (also at the top of the work folder) |
+| memory folder | What is known about the project: what each file does, the graph, what does not exist, and lessons from earlier bugs. Its place comes from `paths.memory` in the JSON file; if that is empty, it is `.bugfix/memory/` |
 
-`.bugfix` आपके computer पर ही रहता है। Cloud session में container के साथ मिट जाता है, इसलिए इसे अपने computer वाले Claude Code में चलाएँ।
+`.bugfix` stays on your computer. In a cloud session it is lost along with the container, so run this in Claude Code on your own computer.
 
-रिपोर्ट में chat की बातचीत भी होती है, इसलिए किसी को भेजने से पहले एक बार देख लें।
+Reports include the chat conversation, so look through one before you send it to anyone.
 
-## कौन सा skill क्या करता है
+## What each skill does
 
-`bug-orchestrator` सबको चलाता है। बाकी अलग से भी चल सकते हैं: `jira-ticket`, `project-memory`, `bug-analyzer`, `bug-fixer`, `bug-tester`, `bug-reviewer`, `git-pr`, `ticket-report`, `ticket-triage`।
+`bug-orchestrator` runs all the others. You can also use them on their own:
+
+| Skill | What it does |
+|---|---|
+| `jira-ticket` | Reads a ticket from Jira |
+| `project-memory` | Keeps the project's mental model and graph up to date |
+| `bug-analyzer` | Explains the bug and suggests fixes |
+| `bug-fixer` | Makes the fix you chose |
+| `bug-tester` | Tests the fix |
+| `bug-reviewer` | Compares the fix with the ticket, with fresh eyes |
+| `git-pr` | Creates the branch, commit and PR, after your yes |
+| `ticket-report` | Writes the report for each ticket |
+| `ticket-triage` | Makes the report on all your assigned tickets |
